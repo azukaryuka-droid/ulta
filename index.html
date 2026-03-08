@@ -1,0 +1,1396 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💖 Happy Birthday Momo</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323:wght@400&display=swap');
+
+:root {
+  --gold: #ffd700;
+  --pink: #ff69b4;
+  --deep: #0a041a;
+  --sky1: #0d0a2e;
+  --sky2: #1a0a3a;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+html, body {
+  width:100%; min-height:100vh;
+  background: var(--deep);
+  font-family:'Press Start 2P', monospace;
+  overflow-x:hidden;
+  image-rendering: pixelated;
+}
+
+/* ── STARS ── */
+#stars-bg {
+  position:fixed; inset:0; z-index:0; pointer-events:none;
+  background: radial-gradient(ellipse at 50% 0%, #1a0a3a 0%, #050210 100%);
+}
+
+/* ── SCENE WRAPPER ── */
+.scene {
+  position:relative; width:100%; min-height:100vh;
+  display:none; flex-direction:column; align-items:center;
+  justify-content:center; padding:30px 16px 50px;
+  z-index:1;
+  opacity:0; transform:scale(0.97);
+  transition: opacity .6s ease, transform .6s ease;
+}
+.scene.active { display:flex; }
+.scene.visible { opacity:1; transform:scale(1); }
+
+/* ── CHAPTER BADGE ── */
+.badge {
+  font-size:9px; padding:7px 16px;
+  border:3px solid #fff;
+  box-shadow: 4px 4px 0 rgba(0,0,0,.6);
+  display:inline-block; margin-bottom:18px;
+  animation: pop .5s cubic-bezier(.34,1.56,.64,1) both;
+  letter-spacing:1px;
+}
+@keyframes pop { from{transform:scale(0) rotate(-5deg)} to{transform:scale(1) rotate(0)} }
+
+/* ── VIEWPORT CANVAS FRAME ── */
+.game-frame {
+  position:relative;
+  width:720px; max-width:98vw;
+  border:6px solid #333;
+  border-top-color:#666; border-left-color:#666;
+  box-shadow: 8px 8px 0 #000, 0 0 40px rgba(120,80,255,.25),
+              inset 0 0 60px rgba(0,0,0,.5);
+  background:#000;
+  overflow:hidden;
+}
+.game-frame canvas {
+  display:block; width:100%; height:auto;
+  image-rendering:pixelated; image-rendering:crisp-edges;
+}
+
+/* ── HUD overlay ── */
+.hud {
+  position:absolute; top:0; left:0; right:0;
+  display:flex; justify-content:space-between; align-items:flex-start;
+  padding:10px 14px; pointer-events:none; z-index:5;
+}
+.hud-hp { font-size:7px; color:#ff4466; letter-spacing:1px; }
+.hud-title { font-size:7px; color:#aaa; letter-spacing:1px; }
+
+/* ── DIALOGUE BOX ── */
+.dlg-outer {
+  width:720px; max-width:98vw;
+  margin-top:0; position:relative; z-index:5;
+}
+.dlg-box {
+  background: rgba(4,2,18,.95);
+  border:4px solid #ccc;
+  border-top:4px solid #888;
+  border-left:4px solid #888;
+  box-shadow: 6px 6px 0 #000;
+  padding:18px 22px 16px;
+  position:relative;
+}
+.dlg-box::before {
+  content:'';
+  position:absolute; top:-12px; left:48px;
+  width:0; height:0;
+  border:8px solid transparent;
+  border-bottom:8px solid #ccc;
+}
+.dlg-name {
+  font-size:8px; margin-bottom:10px; letter-spacing:2px;
+}
+.dlg-text {
+  font-family:'VT323',monospace; font-size:24px;
+  color:#e8e8e8; line-height:1.55; min-height:68px;
+}
+
+/* ── NEXT BUTTON ── */
+.btn-next {
+  background:#111; border:3px solid var(--gold);
+  color:var(--gold); font-family:'Press Start 2P',monospace;
+  font-size:9px; padding:13px 22px; cursor:pointer;
+  box-shadow:5px 5px 0 #664400;
+  margin-top:14px; display:block;
+  transition:.1s;
+  position:relative; z-index:6;
+}
+.btn-next:hover { background:var(--gold); color:#000; transform:translate(-2px,-2px); box-shadow:7px 7px 0 #664400; }
+.btn-next:active { transform:translate(2px,2px); box-shadow:3px 3px 0 #664400; }
+
+/* ── NAV DOTS ── */
+#nav {
+  position:fixed; right:18px; top:50%;
+  transform:translateY(-50%);
+  display:flex; flex-direction:column; gap:10px; z-index:100;
+}
+.dot {
+  width:10px; height:10px;
+  background:#333; border:2px solid #666;
+  cursor:pointer; transition:.2s;
+}
+.dot.on { background:var(--gold); border-color:#fff; box-shadow:0 0 8px var(--gold); }
+
+/* ── MUSIC BAR ── */
+#musicbar {
+  position:fixed; bottom:16px; left:16px;
+  background:#0a0a18; border:3px solid var(--pink);
+  padding:10px 14px; z-index:200;
+  font-size:8px; color:var(--pink);
+  box-shadow:4px 4px 0 #880044;
+  display:none;
+}
+#musicbar.show{display:block;}
+#mbtn {
+  background:var(--pink); border:none; color:#000;
+  font-family:'Press Start 2P',monospace; font-size:8px;
+  padding:6px 10px; cursor:pointer; margin-top:7px;
+  display:block; width:100%;
+}
+
+/* ── FINAL SCENE ── */
+#scene-5 {
+  background: radial-gradient(ellipse at 50% 30%, #3d0c60 0%, #1a0530 50%, #050210 100%);
+  min-height:100vh; overflow:hidden;
+}
+#confetti-wrap, #hearts-wrap {
+  position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:0;
+}
+.cpix {
+  position:absolute; animation:cfall linear infinite;
+}
+@keyframes cfall{
+  0%{transform:translateY(-20px) rotate(0deg);opacity:1}
+  100%{transform:translateY(105vh) rotate(720deg);opacity:0}
+}
+.hpix {
+  position:absolute; animation:hrise ease-out forwards;
+  font-size:20px;
+}
+@keyframes hrise{
+  0%{opacity:1;transform:translateY(0) scale(1)}
+  100%{opacity:0;transform:translateY(-140px) scale(.3)}
+}
+
+.final-inner {
+  position:relative; z-index:2;
+  display:flex; flex-direction:column;
+  align-items:center; text-align:center;
+  padding:30px 16px 60px; width:100%;
+}
+
+.big-title {
+  font-size:clamp(14px,4vw,30px);
+  color:var(--gold);
+  text-shadow:3px 3px 0 #ff2d55, 6px 6px 0 rgba(255,45,85,.3);
+  animation:rainbow 2.5s linear infinite;
+  line-height:1.9; margin-bottom:10px;
+}
+@keyframes rainbow{
+  0%{color:#ffd700;text-shadow:3px 3px 0 #ff2d55}
+  25%{color:#ff69b4;text-shadow:3px 3px 0 #ffd700}
+  50%{color:#00ffcc;text-shadow:3px 3px 0 #ff69b4}
+  75%{color:#ff9500;text-shadow:3px 3px 0 #00ffcc}
+  100%{color:#ffd700;text-shadow:3px 3px 0 #ff2d55}
+}
+
+.love-card {
+  background:rgba(0,0,0,.75);
+  border:3px solid var(--pink);
+  box-shadow:0 0 30px rgba(255,105,180,.35), inset 0 0 20px rgba(255,105,180,.08);
+  padding:26px 28px; max-width:640px; width:92%;
+  font-family:'VT323',monospace; font-size:23px;
+  color:#ffeef7; line-height:1.8; text-align:center;
+  margin:18px auto;
+}
+
+.glitter {
+  display:inline-block;
+  animation:gl 1.8s ease-in-out infinite;
+}
+@keyframes gl{
+  0%,100%{text-shadow:0 0 4px #fff,0 0 10px var(--gold)}
+  50%{text-shadow:0 0 20px #fff,0 0 40px var(--pink),0 0 80px var(--gold)}
+}
+
+/* sparkle absolute */
+.sp {
+  position:absolute; font-size:18px;
+  animation:spa 2.5s ease-in-out infinite;
+}
+@keyframes spa{0%,100%{opacity:0;transform:scale(0) rotate(0)}50%{opacity:1;transform:scale(1) rotate(180deg)}}
+
+/* scene title */
+.stitle {
+  font-size:9px; color:#9988ff; letter-spacing:2px;
+  margin-bottom:14px; animation:pulse 2s infinite;
+}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+</style>
+</head>
+<body>
+
+<div id="stars-bg"></div>
+<div id="nav"></div>
+<div id="musicbar">🎵 HAPPY BIRTHDAY!<button id="mbtn" onclick="toggleMusic()">▶ PLAY</button></div>
+<div id="confetti-wrap"></div>
+<div id="hearts-wrap"></div>
+
+<!-- ══════════════════ SCENE 0 : TITLE ══════════════════ -->
+<div class="scene active" id="scene-0">
+  <div class="sp" style="top:12%;left:8%;animation-delay:0s;color:var(--gold)">✦</div>
+  <div class="sp" style="top:20%;right:12%;animation-delay:.8s;color:var(--pink)">✦</div>
+  <div class="sp" style="top:72%;left:18%;animation-delay:1.3s;color:#00ffcc">✦</div>
+  <div class="sp" style="top:65%;right:8%;animation-delay:.3s;color:#ff9900">✦</div>
+  <div style="position:relative;z-index:2;text-align:center;width:100%;">
+    <div style="font-size:9px;color:#7766dd;letter-spacing:4px;margin-bottom:24px;animation:pulse 2s infinite">
+      ✦ HADIA KU UNTUK KAMU ✦
+    </div>
+    <div class="big-title" style="font-size:clamp(18px,5vw,36px)">HAPPY BIRTHDAY</div>
+    <div class="big-title" style="font-size:clamp(28px,8vw,58px);animation-delay:.4s">🎂 MOMO 🎂</div>
+    <div style="margin:28px 0 20px">
+      <canvas id="cvt" width="280" height="140"
+        style="display:block;margin:0 auto;border:4px solid #333;
+               box-shadow:6px 6px 0 #000,0 0 30px rgba(200,100,255,.3)">
+      </canvas>
+    </div>
+    <div style="font-family:'VT323',monospace;font-size:22px;color:#aaa;margin-bottom:32px">
+      Sebuah petualangan cinta dari Alex untuk Momo 💕
+    </div>
+    <button class="btn-next" onclick="go(1)">▶ MULAI CERITA</button>
+  </div>
+</div>
+
+<!-- ══════════════════ SCENE 1 : RUMAH ALEX ══════════════════ -->
+<div class="scene" id="scene-1">
+  <div class="badge" style="background:#3a2a00;color:var(--gold)">📍 BAB 1 &nbsp;—&nbsp; RUMAH ALEX</div>
+  <div class="stitle">Fajar menyingsing... Alex bersiap-siap ✨</div>
+  <div class="game-frame" id="gf1">
+    <div class="hud">
+      <span class="hud-hp">❤ ❤ ❤ ALEX</span>
+      <span class="hud-title">CHAPTER 1</span>
+    </div>
+    <canvas id="cv1" width="720" height="360"></canvas>
+  </div>
+  <div class="dlg-outer">
+    <div class="dlg-box">
+      <div class="dlg-name" style="color:var(--gold)">✦ ALEX</div>
+      <div class="dlg-text" id="dt1">"Hari ini hari spesial Momo! Aku sudah memanggang kue terbaik sepanjang masa... sekarang saatnya berangkat! 🎂💨"</div>
+    </div>
+    <button class="btn-next" onclick="go(2)">LANJUT ▶</button>
+  </div>
+</div>
+
+<!-- ══════════════════ SCENE 2 : KOTA ══════════════════ -->
+<div class="scene" id="scene-2">
+  <div class="badge" style="background:#001a4a;color:#88aaff">🌆 BAB 2 &nbsp;—&nbsp; KOTA GEMERLAP</div>
+  <div class="stitle">Melewati jantung kota yang ramai & bercahaya...</div>
+  <div class="game-frame" id="gf2">
+    <div class="hud">
+      <span class="hud-hp">❤ ❤ ❤ ALEX</span>
+      <span class="hud-title">CHAPTER 2</span>
+    </div>
+    <canvas id="cv2" width="720" height="360"></canvas>
+  </div>
+  <div class="dlg-outer">
+    <div class="dlg-box">
+      <div class="dlg-name" style="color:#88aaff">✦ ALEX</div>
+      <div class="dlg-text" id="dt2">"Wow kota ini begitu ramai! Tapi aku takkan tergoda... kue ini harus sampai utuh ke tangan Momo! 💪🎂"</div>
+    </div>
+    <button class="btn-next" onclick="go(3)">LANJUT ▶</button>
+  </div>
+</div>
+
+<!-- ══════════════════ SCENE 3 : TAMAN ══════════════════ -->
+<div class="scene" id="scene-3">
+  <div class="badge" style="background:#003a10;color:#88ffaa">🌸 BAB 3 &nbsp;—&nbsp; TAMAN SAKURA</div>
+  <div class="stitle">Melewati taman bunga yang mekar indah di bawah bulan...</div>
+  <div class="game-frame" id="gf3">
+    <div class="hud">
+      <span class="hud-hp">❤ ❤ ❤ ALEX</span>
+      <span class="hud-title">CHAPTER 3</span>
+    </div>
+    <canvas id="cv3" width="720" height="360"></canvas>
+  </div>
+  <div class="dlg-outer">
+    <div class="dlg-box">
+      <div class="dlg-name" style="color:#88ffaa">✦ ALEX</div>
+      <div class="dlg-text" id="dt3">"Kelopak sakura ini mengingatkanku pada Momo... indah, lembut, dan selalu membuat duniaku lebih berwarna 🌸💕"</div>
+    </div>
+    <button class="btn-next" onclick="go(4)">LANJUT ▶</button>
+  </div>
+</div>
+
+<!-- ══════════════════ SCENE 4 : RUMAH MOMO ══════════════════ -->
+<div class="scene" id="scene-4">
+  <div class="badge" style="background:#3a0020;color:var(--pink)">💖 BAB 4 &nbsp;—&nbsp; RUMAH MOMO</div>
+  <div class="stitle">Akhirnya... tujuan tercapai! 💕</div>
+  <div class="game-frame" id="gf4">
+    <div class="hud">
+      <span class="hud-hp">❤ ❤ ❤ ALEX</span>
+      <span class="hud-title">CHAPTER 4 — FINALE</span>
+    </div>
+    <canvas id="cv4" width="720" height="360"></canvas>
+  </div>
+  <div class="dlg-outer">
+    <div class="dlg-box">
+      <div class="dlg-name" style="color:var(--pink)">✦ ALEX 💝</div>
+      <div class="dlg-text" id="dt4"><span style="color:#888;font-size:20px">...</span></div>
+    </div>
+    <button class="btn-next" id="btn4" onclick="go(5)" style="display:none">🎂 LIHAT KEJUTAN SPESIAL ▶</button>
+  </div>
+</div>
+
+<!-- ══════════════════ SCENE 5 : ENDING ══════════════════ -->
+<div class="scene" id="scene-5">
+  <div class="final-inner">
+    <div style="font-size:56px;animation:cake-bounce .7s ease-in-out infinite alternate;display:inline-block">🎂</div>
+    <div class="big-title" style="margin-top:12px;font-size:clamp(15px,4vw,32px)">✨ HAPPY BIRTHDAY ✨</div>
+    <div class="big-title" style="font-size:clamp(26px,7vw,54px);animation-delay:.5s">MOMO!</div>
+
+    <div class="love-card">
+      <div id="love-text"></div>
+    </div>
+
+    <div style="margin:20px 0">
+      <canvas id="cv5" width="340" height="200"
+        style="border:4px solid var(--pink);
+               box-shadow:0 0 40px rgba(255,105,180,.5),0 0 80px rgba(255,105,180,.2);
+               display:block;margin:0 auto">
+      </canvas>
+    </div>
+
+    <div style="font-family:'Press Start 2P',monospace;font-size:9px;
+                color:var(--pink);margin-top:22px;line-height:2.2;text-align:center">
+      Dari Alex,<br><span class="glitter">dengan ini aku pamit ya^^</span>
+    </div>
+    <div style="margin-top:24px;font-family:'VT323',monospace;font-size:19px;color:#666">
+      🎵 alex playing: Happy Birthday Momo 🎵
+    </div>
+  </div>
+</div>
+<style>
+@keyframes cake-bounce{from{transform:translateY(0)}to{transform:translateY(-10px)}}
+</style>
+
+<script>
+// ════════════════════════════════════════════════════════════
+//  PIXEL COLOR PALETTE
+// ════════════════════════════════════════════════════════════
+const P = {
+  // skin
+  sk:'#f4c08a', skd:'#d4955a', skn:'#e8a870',
+  // hair alex (dark brown)
+  ha:'#2a1800', hab:'#3d2200',
+  // hair momo (dark purple)
+  hm:'#4a1a6a', hmb:'#6a2a8a', hml:'#9a5aaa',
+  // alex shirt (teal jacket)
+  aj:'#1a7a7a', ajd:'#0d5555', ajl:'#2aaa9a', ajb:'#000',
+  // alex pants
+  ap:'#1a2a5a', apd:'#0d1a3a',
+  // alex shoes
+  as:'#3a2a10',
+  // momo dress (pink layered)
+  md:'#ff4488', mdd:'#cc1155', mdl:'#ff77aa', mdw:'#ffaac8',
+  // momo hair ribbon
+  mr:'#ffcc00',
+  // cake
+  cb:'#f5e6c8', cbl:'#fff', cf:'#ff4466', cfc:'#ff8844', cfy:'#ffd700',
+  ccd:'#d4a855', ccl:'#ffe8b0',
+  // general
+  w:'#ffffff', bl:'#000000', gy:'#888888', dgy:'#444',
+  // env
+  brick:'#8B3A2A', brickd:'#6B2A1A', brickm:'#aA5A3A',
+  wood:'#8B6914', woodd:'#6B4A00',
+  win:'#88ccff', wind:'#4488aa', winn:'#002244',
+  roof:'#cc4422', roofd:'#882211',
+  leaf:'#1a7a1a', leafd:'#0d5a0d', leafl:'#2aaa2a',
+  sakura:'#ffaacc', sakurad:'#ff6699', sakural:'#ffd4e8',
+  grass:'#1a6a1a', grassd:'#0d4a0d', grassl:'#2a8a2a',
+  dirt:'#6b4a1a', dirtd:'#4a2e00',
+  // city lights
+  neon1:'#ff00cc', neon2:'#00ccff', neon3:'#ffcc00',
+  // momo house
+  mhwall:'#f5e0ff', mhwalld:'#d0b0e8', mhroof:'#cc44aa', mhroofd:'#992288',
+  mhdoor:'#8833aa', mhwin:'#ffe0ff',
+};
+
+// ════════════════════════════════════════════════════════════
+//  LOW-LEVEL PIXEL DRAW
+// ════════════════════════════════════════════════════════════
+function px(ctx,x,y,c,s=3){
+  if(c===null||c===undefined||c===' ')return;
+  ctx.fillStyle=c; ctx.fillRect(x*s,y*s,s,s);
+}
+function rect(ctx,x,y,w,h,c,s=3){
+  ctx.fillStyle=c;
+  ctx.fillRect(x*s,y*s,w*s,h*s);
+}
+function hline(ctx,x,y,len,c,s=3){
+  ctx.fillStyle=c;
+  ctx.fillRect(x*s,y*s,len*s,s);
+}
+function vline(ctx,x,y,len,c,s=3){
+  ctx.fillStyle=c;
+  ctx.fillRect(x*s,y*s,s,len*s);
+}
+// sprite: array of rows; each row is array of [color|null]
+function sprite(ctx,data,ox,oy,s=3){
+  data.forEach((row,y)=>{
+    row.forEach((c,x)=>{
+      if(c) px(ctx,ox+x,oy+y,c,s);
+    });
+  });
+}
+
+// ════════════════════════════════════════════════════════════
+//  ALEX SPRITE (18×26 pixels, detailed)
+// ════════════════════════════════════════════════════════════
+function buildAlex(cakeMode=false){
+  // Each row = array of 18 colors (null=transparent)
+  const S=P.sk, SD=P.skd, SN=P.skn;
+  const HA=P.ha, HB=P.hab;
+  const AJ=P.aj, AJD=P.ajd, AJL=P.ajl, AJB=P.ajb;
+  const AP=P.ap, APD=P.apd;
+  const AS_=P.as;
+  const W=P.w;
+  const CY=cakeMode?'#ffdd44':null, CB=cakeMode?P.cb:null;
+  const CF=cakeMode?P.cf:null;
+  // 26 rows × 18 cols
+  return [
+    // row 0–3: hair
+    [null,null,null,HA,HA,HA,HA,HA,HA,HA,HA,HA,HA,null,null,null,null,null],
+    [null,null,HA,HA,HB,HA,HA,HA,HA,HA,HB,HA,HA,HA,null,null,null,null],
+    [null,HA,HA,HA,HA,HA,HA,HA,HA,HA,HA,HA,HA,HA,HA,null,null,null],
+    [null,HA,HA,HB,HA,HA,HA,HA,HA,HA,HA,HB,HA,HA,HA,null,null,null],
+    // row 4–7: face
+    [null,HA,S,S,S,S,S,S,S,S,S,S,S,S,HA,null,null,null],
+    [null,null,S,SN,S,S,S,S,S,S,S,S,SN,S,null,null,null,null],
+    [null,null,S,SD,SD,S,S,S,S,S,SD,SD,S,S,null,null,null,null],
+    [null,null,S,S,S,S,S,'#cc5500',S,S,S,S,S,S,null,null,null,null],
+    // row 8: neck
+    [null,null,null,S,S,S,S,S,S,S,S,S,null,null,null,null,null,null],
+    // row 9–14: torso (jacket)
+    [null,AJB,AJ,AJ,AJ,AJ,AJ,AJ,AJ,AJ,AJ,AJ,AJB,null,null,cakeMode?CY:null,cakeMode?CY:null,null],
+    [AJD,AJ,AJL,AJ,AJ,W,AJ,AJ,AJ,W,AJ,AJ,AJL,AJD,null,cakeMode?CB:null,cakeMode?CB:null,null],
+    [AJD,AJ,AJ,AJ,AJ,W,AJ,AJ,AJ,W,AJ,AJ,AJ,AJD,null,cakeMode?CF:null,cakeMode?CB:null,null],
+    [AJD,AJ,AJL,AJ,AJ,AJ,AJ,AJ,AJ,AJ,AJ,AJ,AJL,AJD,null,null,cakeMode?CB:null,null],
+    [null,AJB,AJ,AJ,AJ,AJ,AJ,AJ,AJ,AJ,AJ,AJ,AJB,null,null,null,null,null],
+    [null,AJD,AJ,AJ,AJ,AJ,AJ,AJ,AJ,AJ,AJ,AJ,AJD,null,null,null,null,null],
+    // row 15: waist belt
+    [null,null,AP,AP,AP,AP,AP,AP,AP,AP,AP,AP,null,null,null,null,null,null],
+    // row 16–20: legs
+    [null,null,AP,AP,AP,null,null,null,null,null,AP,AP,null,null,null,null,null,null],
+    [null,null,AP,APD,AP,null,null,null,null,null,AP,APD,AP,null,null,null,null,null],
+    [null,null,AP,AP,AP,null,null,null,null,null,AP,AP,AP,null,null,null,null,null],
+    [null,null,AP,APD,AP,null,null,null,null,null,AP,APD,AP,null,null,null,null,null],
+    [null,null,AP,AP,AP,null,null,null,null,null,AP,AP,AP,null,null,null,null,null],
+    // row 21–25: shoes
+    [null,null,AS_,AS_,AS_,AS_,null,null,null,AS_,AS_,AS_,AS_,null,null,null,null,null],
+    [null,AS_,AS_,AS_,AS_,AS_,AS_,null,null,AS_,AS_,AS_,AS_,AS_,null,null,null,null],
+    [null,AS_,AS_,AS_,AS_,AS_,AS_,null,null,null,AS_,AS_,AS_,AS_,null,null,null,null],
+    [null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],
+    [null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],
+  ];
+}
+
+// ════════════════════════════════════════════════════════════
+//  MOMO SPRITE (18×26 pixels, detailed)
+// ════════════════════════════════════════════════════════════
+function buildMomo(){
+  const S=P.sk, SD=P.skd, SN=P.skn;
+  const HM=P.hm, HMB=P.hmb, HML=P.hml;
+  const MR=P.mr;
+  const MD=P.md, MDD=P.mdd, MDL=P.mdl, MDW=P.mdw;
+  const W=P.w;
+  return [
+    // hair top
+    [null,null,null,HM,HM,HM,HM,HM,HM,HM,HM,HM,HM,null,null,null,null,null],
+    [null,null,HM,HML,HM,HM,HM,HM,HM,HM,HM,HML,HM,HM,null,null,null,null],
+    [null,HM,HML,HM,HM,HML,HM,HM,HM,HM,HML,HM,HM,HML,HM,null,null,null],
+    [MR,MR,HM,HM,HM,HM,HM,HM,HM,HM,HM,HM,HM,HM,MR,MR,null,null], // ribbon
+    // face
+    [null,HM,S,S,S,S,S,S,S,S,S,S,S,S,HM,null,null,null],
+    [null,null,S,SN,S,S,S,S,S,S,S,SN,S,S,null,null,null,null],
+    [null,null,S,SD,SD,S,S,S,S,S,SD,SD,S,S,null,null,null,null],
+    [null,null,S,S,S,'#ffaacc',S,'#ffaacc',S,'#ffaacc',S,S,S,S,null,null,null,null],
+    // neck
+    [null,null,null,S,S,S,S,S,S,S,S,S,null,null,null,null,null,null],
+    // dress top
+    [null,null,MDL,MD,MD,MD,MD,MD,MD,MD,MD,MD,MDL,null,null,null,null,null],
+    [null,MDW,MDL,MD,MD,MD,W,MD,MD,W,MD,MD,MDL,MDW,null,null,null,null],
+    [null,MDW,MD,MDD,MD,MD,W,MD,MD,W,MD,MDD,MD,MDW,null,null,null,null],
+    [MDW,MDL,MD,MD,MD,MD,MD,MD,MD,MD,MD,MD,MDL,MDW,null,null,null,null],
+    [MDW,MD,MDD,MD,MD,MD,MD,MD,MD,MD,MD,MDD,MD,MDW,null,null,null,null],
+    // dress skirt (flared)
+    [null,MDW,MDL,MD,MDD,MD,MD,MD,MD,MD,MDD,MDL,MDW,null,null,null,null,null],
+    [null,MDW,MDL,MDD,MD,MDD,MD,MD,MDD,MD,MDD,MDL,MDW,null,null,null,null,null],
+    [null,MDW,MDW,MDL,MD,MD,MD,MD,MD,MD,MDL,MDW,MDW,null,null,null,null,null],
+    [MDW,MDW,MDW,MDL,MDD,MD,MD,MD,MDD,MDL,MDW,MDW,MDW,null,null,null,null,null],
+    // legs/stockings
+    [null,null,null,null,MDW,MDW,null,null,MDW,MDW,null,null,null,null,null,null,null,null],
+    [null,null,null,null,W,W,null,null,W,W,null,null,null,null,null,null,null,null],
+    [null,null,null,null,W,W,null,null,W,W,null,null,null,null,null,null,null,null],
+    // shoes
+    [null,null,null,null,MDL,MDL,MD,null,MDL,MDL,MD,null,null,null,null,null,null,null],
+    [null,null,null,MDL,MDL,MD,MD,null,MDL,MDL,MD,MD,null,null,null,null,null,null],
+    [null,null,null,MDD,MDD,MDD,null,null,MDD,MDD,MDD,null,null,null,null,null,null,null],
+    [null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],
+    [null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],
+  ];
+}
+
+// ════════════════════════════════════════════════════════════
+//  CAKE SPRITE (14×18)
+// ════════════════════════════════════════════════════════════
+function buildCake(){
+  const CB=P.cb, CL=P.cbl, CF=P.cf, CC=P.cfc, CY=P.cfy;
+  const CD=P.ccd, CCL=P.ccl;
+  return [
+    [null,null,CY,null,CY,null,CY,null,CY,null,CY,null,null,null],
+    [null,null,CF,CC,CF,CC,CF,CC,CF,CC,CF,null,null,null],
+    [null,CF,CF,CF,CF,CF,CF,CF,CF,CF,CF,CF,null,null],
+    [null,CCL,CB,CCL,CB,CCL,CB,CCL,CB,CCL,CB,CCL,null,null],
+    [CF,CCL,CB,CB,CB,CB,CB,CB,CB,CB,CB,CCL,CF,null],
+    [CF,CB,CD,CB,CB,CB,CB,CB,CB,CB,CD,CB,CF,null],
+    [CF,CCL,CB,CCL,CB,CCL,CB,CCL,CB,CCL,CB,CCL,CF,null],
+    [null,CF,CF,CF,CF,CF,CF,CF,CF,CF,CF,CF,null,null],
+    [null,CF,CD,CF,CF,CF,CF,CF,CF,CF,CD,CF,null,null],
+    [null,CCL,CB,CCL,CB,CCL,CB,CCL,CB,CCL,CB,CCL,null,null],
+    [CF,CCL,CB,CB,CB,CB,CB,CB,CB,CB,CB,CCL,CF,null],
+    [CF,CB,CD,CB,CB,CB,CD,CB,CB,CB,CD,CB,CF,null],
+    [CF,CCL,CB,CCL,CB,CCL,CB,CCL,CB,CCL,CB,CCL,CF,null],
+    [null,CF,CF,CF,CF,CF,CF,CF,CF,CF,CF,CF,null,null],
+    [null,CF,CF,CF,CF,CF,CF,CF,CF,CF,CF,CF,null,null],
+    [null,null,CF,CF,CF,CF,CF,CF,CF,CF,CF,null,null,null],
+    [null,null,null,null,null,null,null,null,null,null,null,null,null,null],
+    [null,null,null,null,null,null,null,null,null,null,null,null,null,null],
+  ];
+}
+
+// ════════════════════════════════════════════════════════════
+//  ENVIRONMENT HELPERS
+// ════════════════════════════════════════════════════════════
+
+const S3=3; // pixel scale for scenes
+
+function drawSky(ctx,W,H,c1,c2){
+  const g=ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,c1); g.addColorStop(1,c2);
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+}
+
+function drawStarField(ctx,W,H,n=50,seed=1){
+  let r=seed*9301+49297;
+  const lcg=()=>(r=r*9301+49297,((r/233280)%1+1)%1);
+  for(let i=0;i<n;i++){
+    const x=lcg()*W, y=lcg()*(H*.55);
+    const bri=lcg();
+    if(bri>.85){ ctx.fillStyle='#fff'; ctx.fillRect(x,y,3,3); }
+    else if(bri>.6){ ctx.fillStyle='rgba(255,255,255,.7)'; ctx.fillRect(x,y,2,2); }
+    else{ ctx.fillStyle='rgba(255,255,255,.3)'; ctx.fillRect(x,y,1,1); }
+  }
+}
+
+function drawMoon(ctx,x,y,r=22){
+  ctx.fillStyle='#fffce0';
+  ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill();
+  // crescent
+  ctx.fillStyle='#0d0a2e';
+  ctx.beginPath(); ctx.arc(x-r*.35,y-r*.2,r*.8,0,Math.PI*2); ctx.fill();
+  // glow
+  const g=ctx.createRadialGradient(x,y,r,x,y,r*3);
+  g.addColorStop(0,'rgba(255,252,200,.18)');
+  g.addColorStop(1,'rgba(255,252,200,0)');
+  ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,r*3,0,Math.PI*2); ctx.fill();
+}
+
+function drawGround(ctx,W,H){
+  // grass layer
+  for(let x=0;x<W;x+=12){
+    ctx.fillStyle=(x/12)%2===0?P.grass:P.grassl;
+    ctx.fillRect(x,H-52,12,16);
+  }
+  // grass top detail
+  for(let x=0;x<W;x+=6){
+    ctx.fillStyle=x%2===0?P.leafl:P.leaf;
+    ctx.fillRect(x,H-56,6,6);
+  }
+  // dirt
+  for(let x=0;x<W;x+=12){
+    ctx.fillStyle=(x/12)%2===0?P.dirt:P.dirtd;
+    ctx.fillRect(x,H-36,12,36);
+  }
+}
+
+function drawDetailedHouse(ctx,bx,by,s=3){
+  // foundation
+  rect(ctx,bx,by+30,24,4,P.brickd,s);
+  // walls
+  for(let row=0;row<30;row++){
+    for(let col=0;col<24;col++){
+      const off=(row%2)*3;
+      ctx.fillStyle=(col+off)%6<3?P.brick:P.brickm;
+      ctx.fillRect((bx+col)*s,((by+row))*s,s,s);
+    }
+  }
+  // mortar lines
+  ctx.fillStyle=P.brickd;
+  for(let row=0;row<=30;row+=3) ctx.fillRect(bx*s,(by+row)*s,24*s,s);
+  // door
+  rect(ctx,bx+8,by+18,8,12,P.woodd,s);
+  rect(ctx,bx+9,by+19,6,10,P.wood,s);
+  rect(ctx,bx+10,by+22,2,2,'#cc8800',s); // door knob
+  // windows
+  for(let wi=0;wi<2;wi++){
+    const wx=bx+2+wi*12;
+    rect(ctx,wx,by+8,7,8,P.winn,s);
+    rect(ctx,wx+1,by+9,5,6,P.win,s);
+    // cross
+    vline(ctx,wx+3,by+9,6,P.wind,s);
+    hline(ctx,wx+1,by+12,5,P.wind,s);
+    // curtain
+    rect(ctx,wx+1,by+9,2,3,P.wind,s);
+    rect(ctx,wx+4,by+9,2,3,P.wind,s);
+  }
+  // roof
+  for(let i=0;i<14;i++){
+    const rw=24-i*2; const rx=bx+i;
+    rect(ctx,rx,by-i,rw,2,i%2===0?P.roof:P.roofd,s);
+  }
+  // chimney
+  rect(ctx,bx+17,by-10,4,8,P.brickd,s);
+  rect(ctx,bx+16,by-11,6,3,P.brickm,s);
+  // smoke puffs
+  ctx.fillStyle='rgba(200,200,200,.5)';
+  ctx.beginPath(); ctx.arc((bx+19)*s,(by-14)*s,s*2.5,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc((bx+21)*s,(by-17)*s,s*1.8,0,Math.PI*2); ctx.fill();
+}
+
+function drawDetailedTree(ctx,tx,ty,s=3,variant=0){
+  // trunk
+  rect(ctx,tx+3,ty+18,4,10,P.woodd,s);
+  rect(ctx,tx+4,ty+18,2,10,P.wood,s);
+  // roots
+  rect(ctx,tx+1,ty+26,3,2,P.woodd,s);
+  rect(ctx,tx+8,ty+26,3,2,P.woodd,s);
+  // foliage layers
+  const lc=[P.leafd,P.leaf,P.leafl];
+  const vcs=[[0,12,10],[1,10,8],[2,5,6]]; // layer,y offset,width
+  vcs.forEach(([li,yo,w])=>{
+    const cx=tx+5, base=ty+yo;
+    // bottom row of layer
+    for(let x=-w/2;x<w/2;x++){
+      ctx.fillStyle=lc[li]; ctx.fillRect((cx+x)*s,(base)*s,s,s);
+      if(Math.abs(x)<w/3){ctx.fillStyle=lc[(li+1)%3];ctx.fillRect((cx+x)*s,(base-1)*s,s,s);}
+      if(Math.abs(x)<w/5){ctx.fillStyle=lc[2];ctx.fillRect((cx+x)*s,(base-2)*s,s,s);}
+    }
+  });
+  // fruits/flowers variant
+  if(variant===1){
+    [[-2,8],[3,6],[0,5],[-3,12],[4,11]].forEach(([dx,dy])=>{
+      ctx.fillStyle=P.sakura;
+      ctx.fillRect((tx+5+dx)*s,(ty+dy)*s,s*2,s*2);
+    });
+  }
+}
+
+function drawLamp(ctx,lx,ly,s=3){
+  // pole
+  ctx.fillStyle='#888';
+  ctx.fillRect(lx*s,ly*s,s*2,s*14);
+  ctx.fillRect((lx-1)*s,(ly+12)*s,s*4,s*2);
+  // lamp head
+  ctx.fillStyle='#aaa';
+  ctx.fillRect((lx-2)*s,(ly-4)*s,s*6,s*4);
+  // light glow
+  ctx.fillStyle='rgba(255,240,180,.9)';
+  ctx.fillRect((lx-1)*s,(ly-3)*s,s*4,s*2);
+  const g=ctx.createRadialGradient(lx*s+s*2,ly*s,0,lx*s+s*2,ly*s,s*12);
+  g.addColorStop(0,'rgba(255,240,140,.4)');
+  g.addColorStop(1,'rgba(255,240,140,0)');
+  ctx.fillStyle=g;
+  ctx.beginPath(); ctx.arc(lx*s+s*2,(ly-2)*s,s*12,0,Math.PI*2); ctx.fill();
+}
+
+function drawCityBuilding(ctx,bx,by,bw,bh,s,neonColor){
+  // main body
+  const shades=['#1a2040','#1e2850','#222f5e','#172038'];
+  for(let col=0;col<bw;col++){
+    ctx.fillStyle=shades[col%4];
+    ctx.fillRect((bx+col)*s,by*s,s,bh*s);
+  }
+  // windows grid
+  for(let wy=2;wy<bh-4;wy+=4){
+    for(let wx=2;wx<bw-2;wx+=4){
+      const lit=Math.random()>.3;
+      ctx.fillStyle=lit?'#ffeebb':'#111';
+      ctx.fillRect((bx+wx)*s,(by+wy)*s,s*2,s*2);
+      if(lit){
+        ctx.fillStyle='rgba(255,238,170,.3)';
+        ctx.fillRect((bx+wx-1)*s,(by+wy-1)*s,s*4,s*4);
+      }
+    }
+  }
+  // rooftop details
+  rect(ctx,bx+bw/2-1,by-3,3,3,'#888',s);
+  rect(ctx,bx+bw/2-2,by-5,5,2,'#777',s);
+  // neon sign
+  if(neonColor){
+    ctx.fillStyle=neonColor;
+    ctx.fillRect((bx+2)*s,(by+bh-6)*s,s*(bw-4),s*3);
+    ctx.fillStyle='rgba('+hexToRgb(neonColor)+',.3)';
+    ctx.fillRect((bx)*s,(by+bh-8)*s,s*bw,s*6);
+  }
+}
+
+function hexToRgb(hex){
+  const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
+  return `${r},${g},${b}`;
+}
+
+function drawMomoHouse(ctx,bx,by,s=3){
+  // base/foundation
+  rect(ctx,bx,by+34,28,4,P.mhwalld,s);
+  // walls (pastel)
+  for(let row=0;row<34;row++){
+    ctx.fillStyle=row%2===0?P.mhwall:P.mhwalld;
+    ctx.fillRect(bx*s,(by+row)*s,28*s,s);
+  }
+  // wall decorations (tiny flowers)
+  [[3,5],[10,8],[18,4],[22,10],[6,14],[15,14]].forEach(([dx,dy])=>{
+    ctx.fillStyle=P.sakura; ctx.fillRect((bx+dx)*s,(by+dy)*s,s,s);
+    ctx.fillStyle='#ffcc00'; ctx.fillRect((bx+dx)*s,(by+dy-1)*s,s,s);
+  });
+  // door (ornate)
+  rect(ctx,bx+10,by+20,8,14,P.mhwalld,s);
+  rect(ctx,bx+11,by+21,6,12,P.mhdoor,s);
+  rect(ctx,bx+12,by+22,4,5,P.mhwin,s); // door window
+  ctx.fillStyle='#ffdd00';
+  ctx.fillRect((bx+14)*s,(by+28)*s,s*2,s*2); // knob
+  // windows
+  for(let wi=0;wi<2;wi++){
+    const wx=bx+2+wi*16;
+    rect(ctx,wx,by+8,8,9,P.mhwalld,s);
+    rect(ctx,wx+1,by+9,6,7,P.mhwin,s);
+    vline(ctx,wx+4,by+9,7,P.mhdoor,s);
+    hline(ctx,wx+1,by+13,6,P.mhdoor,s);
+    // flower box below window
+    rect(ctx,wx,by+17,8,3,P.woodd,s);
+    [1,3,5].forEach(f=>{ ctx.fillStyle=P.sakura; ctx.fillRect((wx+f)*s,(by+15)*s,s,s*3); });
+  }
+  // roof (pink curved)
+  for(let i=0;i<16;i++){
+    const rw=28-i*2, rx=bx+i;
+    const col=i%3===0?P.mhroofd:i%3===1?P.mhroof:P.mdl;
+    rect(ctx,rx,by-i,rw,2,col,s);
+  }
+  // roof ornament
+  ctx.fillStyle='#ffdd00';
+  ctx.fillRect((bx+13)*s,(by-18)*s,s*2,s*4);
+  ctx.beginPath(); ctx.arc((bx+14)*s,(by-18)*s,s*3,0,Math.PI*2);
+  ctx.fillStyle='#ffaacc'; ctx.fill();
+}
+
+function drawSakuraTree(ctx,tx,ty,s=3){
+  // trunk
+  for(let i=0;i<12;i++){
+    ctx.fillStyle=i%2===0?P.woodd:P.wood;
+    ctx.fillRect((tx+3)*s,(ty+i+10)*s,s*4,s);
+  }
+  // blossom cloud layers
+  const blossomPts=[
+    [0,8,7],[2,5,9],[-2,6,8],[1,2,7],[3,4,6],[-1,3,5]
+  ];
+  blossomPts.forEach(([dx,dy,r])=>{
+    ctx.fillStyle=P.sakurad;
+    ctx.beginPath(); ctx.arc((tx+5+dx)*s,(ty+dy)*s,r*s*.7,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle=P.sakura;
+    ctx.beginPath(); ctx.arc((tx+5+dx-1)*s,(ty+dy-1)*s,r*s*.5,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle=P.sakural;
+    ctx.beginPath(); ctx.arc((tx+5+dx-2)*s,(ty+dy-2)*s,r*s*.3,0,Math.PI*2); ctx.fill();
+  });
+  // falling petals
+  [[tx+1,ty+12],[tx+9,ty+14],[tx-1,ty+10],[tx+11,ty+8]].forEach(([px,py])=>{
+    ctx.fillStyle=P.sakura;
+    ctx.fillRect(px*s,py*s,s,s);
+    ctx.fillRect((px+1)*s,(py+1)*s,s,s);
+  });
+}
+
+function drawFlowerPatch(ctx,fx,fy,s=3,count=8){
+  const fc=[P.sakura,P.md,'#ffdd00','#ff6644','#aa44ff','#ff9900'];
+  for(let i=0;i<count;i++){
+    const x=fx+i*4-(i%3)*2, y=fy-(i%3)*2;
+    const c=fc[i%fc.length];
+    // stem
+    ctx.fillStyle='#2a7a2a';
+    ctx.fillRect(x*s,(y+2)*s,s,s*4);
+    // petals
+    [[0,-1],[1,0],[0,1],[-1,0]].forEach(([dx,dy])=>{
+      ctx.fillStyle=c;
+      ctx.fillRect((x+dx)*s,(y+dy)*s,s,s);
+    });
+    ctx.fillStyle='#ffee44';
+    ctx.fillRect(x*s,y*s,s,s);
+  }
+}
+
+// ════════════════════════════════════════════════════════════
+//  ANIMATED WALKER
+// ════════════════════════════════════════════════════════════
+function animWalk(ctx,W,H,sprData,startX,endX,yBase,s,onDone,bgFn,step=1.8){
+  let x=startX, frame=0;
+  function tick(){
+    bgFn(ctx,W,H);
+    const bob=Math.sin(frame*.28)*2;
+    sprite(ctx,sprData,x,yBase+bob,s);
+    if(x<endX){ x+=step; frame++; requestAnimationFrame(tick); }
+    else{ sprite(ctx,sprData,x,yBase,s); if(onDone)onDone(); }
+  }
+  tick();
+}
+
+// ════════════════════════════════════════════════════════════
+//  SCENE 1
+// ════════════════════════════════════════════════════════════
+function initS1(){
+  const cv=document.getElementById('cv1');
+  const ctx=cv.getContext('2d');
+  const W=cv.width, H=cv.height;
+
+  function bg(){
+    drawSky(ctx,W,H,'#0a0420','#1a0a3a');
+    drawStarField(ctx,W,H,60,42);
+    drawMoon(ctx,W-80,50);
+    // Alex's house (detailed, large)
+    drawDetailedHouse(ctx,25,Math.floor(H/3)-10,3);
+    // neighbor house (smaller)
+    drawDetailedHouse(ctx,120,Math.floor(H/3)+5,2.2);
+    // trees
+    drawDetailedTree(ctx,220,H/3-10,3,0);
+    drawDetailedTree(ctx,330,H/3-5,2.5,1);
+    drawDetailedTree(ctx,400,H/3,2.2,0);
+    // lamp
+    drawLamp(ctx,Math.floor(260/3),Math.floor((H-80)/3),3);
+    // ground
+    drawGround(ctx,W,H);
+    // fence
+    for(let fx=0;fx<W;fx+=18){
+      ctx.fillStyle='#ddd';
+      ctx.fillRect(fx,H-58,3,14);
+    }
+    ctx.fillStyle='#bbb'; ctx.fillRect(0,H-52,W,3);
+  }
+
+  const alexData=buildAlex(true);
+  const startX=Math.floor(-80/3);
+  const endX=Math.floor((W-160)/3/3);
+  const yBase=Math.floor((H-140)/3);
+  bg();
+  let x=startX, frame=0;
+  function tick(){
+    bg();
+    const bob=Math.sin(frame*.28)*2;
+    sprite(ctx,alexData,x,yBase+bob,3);
+    if(x<endX+20){ x+=1.8; frame++; requestAnimationFrame(tick); }
+    else sprite(ctx,alexData,x,yBase,3);
+  }
+  tick();
+}
+
+// ════════════════════════════════════════════════════════════
+//  SCENE 2 — CITY
+// ════════════════════════════════════════════════════════════
+function initS2(){
+  const cv=document.getElementById('cv2');
+  const ctx=cv.getContext('2d');
+  const W=cv.width, H=cv.height;
+
+  // pre-draw city (static seed)
+  const cityCanvas=document.createElement('canvas');
+  cityCanvas.width=W; cityCanvas.height=H;
+  const cc=cityCanvas.getContext('2d');
+  drawSky(cc,W,H,'#050218','#0a0a2a');
+  drawStarField(cc,W,H,40,77);
+  drawMoon(cc,W-60,40);
+  // buildings back
+  [[0,70,18,H*.55/3],[3,65,14,H*.5/3],[18,75,16,H*.52/3],
+   [35,55,20,H*.6/3],[55,60,12,H*.48/3]].forEach(([bi,bh,bw,realH])=>{
+    drawCityBuilding(cc,bi*14,Math.floor(H/3-bh),bw,bh,3,
+      [P.neon1,P.neon2,P.neon3,null][bi%4]);
+  });
+  // road
+  cc.fillStyle='#222'; cc.fillRect(0,H-80,W,38);
+  cc.fillStyle='#444'; cc.fillRect(0,H-44,W,8);
+  // road markings
+  for(let mx=0;mx<W;mx+=40){
+    cc.fillStyle='#888'; cc.fillRect(mx,H-64,24,4);
+  }
+  // sidewalk
+  for(let sx=0;sx<W;sx+=12){
+    cc.fillStyle=sx%2===0?'#555':'#666';
+    cc.fillRect(sx,H-80,12,12);
+  }
+  // street lamps
+  [80,240,400,560].forEach(lx=>{
+    drawLamp(cc,Math.floor(lx/3),Math.floor((H-100)/3),3);
+  });
+  drawGround(cc,W,H);
+
+  function bg(){
+    ctx.drawImage(cityCanvas,0,0);
+    // animated neon flicker
+    const t=Date.now();
+    [P.neon1,P.neon2,P.neon3].forEach((c,i)=>{
+      if(Math.sin(t*.003+i*2)>.5){
+        ctx.fillStyle=c+'44';
+        ctx.fillRect(i*240,H*.3,80,20);
+      }
+    });
+  }
+
+  const alexData=buildAlex(true);
+  const yBase=Math.floor((H-78-60)/3);
+  let x=Math.floor(-80/3), frame=0;
+  function tick(){
+    bg();
+    const bob=Math.sin(frame*.28)*2;
+    sprite(ctx,alexData,x,yBase+bob,3);
+    if(x<Math.floor(W*.6/3)){ x+=1.8; frame++; requestAnimationFrame(tick); }
+    else sprite(ctx,alexData,x,yBase,3);
+  }
+  tick();
+}
+
+// ════════════════════════════════════════════════════════════
+//  SCENE 3 — SAKURA PARK
+// ════════════════════════════════════════════════════════════
+function initS3(){
+  const cv=document.getElementById('cv3');
+  const ctx=cv.getContext('2d');
+  const W=cv.width, H=cv.height;
+
+  // Falling petals array
+  const petals=[];
+  for(let i=0;i<30;i++){
+    petals.push({
+      x:Math.random()*W, y:Math.random()*H*.8,
+      vx:(Math.random()-.5)*.8, vy:.5+Math.random()*.8,
+      r:Math.random()*3+1, c:Math.random()>.5?P.sakura:P.sakural
+    });
+  }
+
+  const parkBase=document.createElement('canvas');
+  parkBase.width=W; parkBase.height=H;
+  const pb=parkBase.getContext('2d');
+  drawSky(pb,W,H,'#080220','#1a0a28');
+  drawStarField(pb,W,H,50,33);
+  drawMoon(pb,W*.7,40);
+  // park lights
+  drawLamp(pb,Math.floor(60/3),Math.floor((H-90)/3),3);
+  drawLamp(pb,Math.floor(300/3),Math.floor((H-90)/3),3);
+  drawLamp(pb,Math.floor(520/3),Math.floor((H-90)/3),3);
+  // sakura trees
+  [20,110,200,350,480,580].forEach((tx,i)=>{
+    drawSakuraTree(pb,Math.floor(tx/3),Math.floor((H*.32)/3),3);
+  });
+  // path / stones
+  pb.fillStyle='#9a8a78';
+  for(let px=0;px<W;px+=30){
+    pb.fillRect(px+4,H-68,20,12);
+    pb.fillStyle='#7a6a58'; pb.fillRect(px+5,H-67,18,10);
+    pb.fillStyle='#9a8a78';
+  }
+  // flower patches
+  [10,60,100,160,220,300,380,450,530,600].forEach((fx,i)=>{
+    drawFlowerPatch(pb,Math.floor(fx/3),Math.floor((H-60)/3),3,6);
+  });
+  drawGround(pb,W,H);
+  // pond
+  pb.fillStyle='#1a3a6a';
+  pb.fillRect(W*.45,H-78,W*.25,18);
+  pb.fillStyle='rgba(100,180,255,.3)';
+  pb.fillRect(W*.46,H-76,W*.23,14);
+  // reflections
+  pb.fillStyle='rgba(255,252,200,.15)';
+  pb.fillRect(W*.47,H-74,8,8);
+  pb.fillRect(W*.58,H-72,6,6);
+
+  function bg(){
+    ctx.drawImage(parkBase,0,0);
+    // animated petals
+    petals.forEach(p=>{
+      p.x+=p.vx; p.y+=p.vy;
+      if(p.y>H){ p.y=0; p.x=Math.random()*W; }
+      ctx.fillStyle=p.c;
+      ctx.fillRect(p.x,p.y,p.r*2,p.r);
+      ctx.fillRect(p.x+p.r*.5,p.y+p.r,p.r,p.r);
+    });
+  }
+
+  const alexData=buildAlex(true);
+  const yBase=Math.floor((H-76-60)/3);
+  let x=Math.floor(-80/3), frame=0;
+  function tick(){
+    bg();
+    const bob=Math.sin(frame*.28)*2;
+    sprite(ctx,alexData,x,yBase+bob,3);
+    if(x<Math.floor(W*.55/3)){ x+=1.5; frame++; requestAnimationFrame(tick); }
+    else sprite(ctx,alexData,x,yBase,3);
+  }
+  tick();
+}
+
+// ════════════════════════════════════════════════════════════
+//  SCENE 4 — MOMO'S HOUSE
+// ════════════════════════════════════════════════════════════
+const ROMANTIC_LINES=[
+  '"Momo... aku sudah berjalan melewati kota,',
+  'melewati taman sakura, melewati bintang-bintang...',
+  'semua itu tak terasa berat karena wajahmu',
+  'selalu ada di setiap langkahku. 🌟"',
+  '"Di hari istimewa ini, izinkan aku mengatakannya...',
+  'Kamu adalah cahayaku yang paling terang,',
+  'senyummu adalah rumahku,',
+  'dan cintamu adalah petualangan terbaik hidupku. 💕"',
+  '"Selamat Ulang Tahun, Momo... 🎂',
+  'semoga setiap hari jadi seindah malam ini. 💖"'
+];
+
+function initS4(){
+  const cv=document.getElementById('cv4');
+  const ctx=cv.getContext('2d');
+  const W=cv.width, H=cv.height;
+  const dlg=document.getElementById('dt4');
+  const btn=document.getElementById('btn4');
+
+  const s4base=document.createElement('canvas');
+  s4base.width=W; s4base.height=H;
+  const bc=s4base.getContext('2d');
+  drawSky(bc,W,H,'#060118','#200a38');
+  drawStarField(bc,W,H,70,55);
+  drawMoon(bc,W*.15,50);
+  // cherry blossoms bg trees
+  drawSakuraTree(bc,Math.floor(20/3),Math.floor(H*.28/3),3);
+  drawSakuraTree(bc,Math.floor(600/3),Math.floor(H*.28/3),3);
+  // lamp posts
+  drawLamp(bc,Math.floor(160/3),Math.floor((H-90)/3),3);
+  drawLamp(bc,Math.floor(440/3),Math.floor((H-90)/3),3);
+  // Momo's house (right side)
+  drawMomoHouse(bc,Math.floor(440/3),Math.floor(H*.22/3),3);
+  // path to house
+  bc.fillStyle='#9a8a78';
+  bc.fillRect(W*.58,H-68,W*.4,14);
+  bc.fillStyle='#7a6a58'; bc.fillRect(W*.58,H-66,W*.4,10);
+  // flower arch
+  for(let ai=0;ai<8;ai++){
+    bc.fillStyle=[P.sakura,P.md,P.sakural][ai%3];
+    bc.fillRect(W*.6+ai*8,H-80,6,6);
+  }
+  drawGround(bc,W,H);
+  // string lights
+  bc.strokeStyle='rgba(255,255,200,.3)'; bc.lineWidth=1;
+  bc.beginPath(); bc.moveTo(0,H*.4); bc.bezierCurveTo(W*.3,H*.3,W*.6,H*.35,W,H*.4); bc.stroke();
+  for(let li=0;li<20;li++){
+    const lx=(li/19)*W, ly=H*.4+Math.sin(li/19*Math.PI)*(H*.05);
+    bc.fillStyle=li%3===0?'#ffeeaa':li%3===1?'#ffaacc':'#aaccff';
+    bc.beginPath(); bc.arc(lx,ly,3,0,Math.PI*2); bc.fill();
+    bc.fillStyle=bc.fillStyle+'44';
+    bc.beginPath(); bc.arc(lx,ly,7,0,Math.PI*2); bc.fill();
+  }
+
+  const heartParts=[];
+  function spawnHeart(){
+    const cx=Math.floor(W*.55/3);
+    heartParts.push({x:cx,y:Math.floor(H*.35/3),life:60,vy:-1,vx:(Math.random()-.5)*.8});
+  }
+
+  const alexData=buildAlex(true);
+  const momoData=buildMomo();
+  const cakeData=buildCake();
+  const alexY=Math.floor((H-76-75)/3);
+  const momoY=Math.floor((H-76-75)/3);
+  let alexX=Math.floor(-80/3);
+  let momoX=Math.floor((W-30)/3);
+  let phase='alex-walk', frame=0, dlgIdx=0, dlgTimer=0;
+
+  function tick(){
+    ctx.drawImage(s4base,0,0);
+    // hearts
+    heartParts.forEach((h,i)=>{
+      h.x+=h.vx; h.y+=h.vy; h.life--;
+      ctx.fillStyle=`rgba(255,100,180,${h.life/60})`;
+      ctx.fillRect(h.x*3,h.y*3,6,6);
+      ctx.fillRect((h.x-1)*3,(h.y+1)*3,6,6);
+      ctx.fillRect((h.x+1)*3,(h.y+1)*3,6,6);
+    });
+    heartParts.splice(0,heartParts.filter(h=>h.life<=0).length);
+    const bob=Math.sin(frame*.28)*2;
+
+    if(phase==='alex-walk'){
+      sprite(ctx,alexData,alexX,alexY+bob,3);
+      if(alexX<Math.floor(W*.38/3)){ alexX+=1.8; frame++; requestAnimationFrame(tick); }
+      else{ phase='momo-walk'; requestAnimationFrame(tick); }
+    }
+    else if(phase==='momo-walk'){
+      sprite(ctx,alexData,alexX,alexY,3);
+      sprite(ctx,momoData,momoX,momoY+bob,3);
+      if(momoX>Math.floor(W*.54/3)){ momoX-=1.5; frame++; requestAnimationFrame(tick); }
+      else{
+        phase='give-cake';
+        // draw cake between them
+        sprite(ctx,alexData,alexX,alexY,3);
+        sprite(ctx,momoData,momoX,momoY,3);
+        sprite(ctx,cakeData,Math.floor((alexX+momoX)/2)-2,alexY-8,3);
+        setTimeout(startDialogue,600);
+      }
+    }
+    else if(phase==='talking'){
+      sprite(ctx,alexData,alexX,alexY,3);
+      sprite(ctx,momoData,momoX,momoY,3);
+      sprite(ctx,cakeData,Math.floor((alexX+momoX)/2)-2,alexY-8,3);
+      dlgTimer++;
+      if(dlgTimer%2===0) spawnHeart();
+      requestAnimationFrame(tick);
+    }
+  }
+
+  function startDialogue(){
+    phase='talking';
+    dlg.innerHTML='';
+    let li=0;
+    function nextLine(){
+      if(li<ROMANTIC_LINES.length){
+        // typewriter
+        let ci=0, curr='';
+        const line=ROMANTIC_LINES[li];
+        const tw=setInterval(()=>{
+          curr+=line[ci++];
+          dlg.innerHTML=curr;
+          if(ci>=line.length){ clearInterval(tw); li++; setTimeout(nextLine,1800); }
+        },40);
+      } else {
+        setTimeout(()=>{ btn.style.display='block'; },400);
+      }
+    }
+    nextLine();
+    requestAnimationFrame(tick);
+  }
+
+  tick();
+}
+
+// ════════════════════════════════════════════════════════════
+//  SCENE 5 — ENDING
+// ════════════════════════════════════════════════════════════
+function initS5(){
+  // confetti
+  const cw=document.getElementById('confetti-wrap');
+  const cols=['#ffd700','#ff69b4','#00ffcc','#ff2d55','#8888ff','#ffa500','#44ffdd'];
+  for(let i=0;i<80;i++){
+    const el=document.createElement('div');
+    el.className='cpix';
+    el.style.cssText=`left:${Math.random()*100}%;top:-${Math.random()*20}%;
+      width:${6+Math.random()*8}px;height:${6+Math.random()*8}px;
+      background:${cols[i%cols.length]};
+      animation-duration:${3+Math.random()*5}s;
+      animation-delay:${Math.random()*3}s`;
+    cw.appendChild(el);
+  }
+  // hearts loop
+  const hw=document.getElementById('hearts-wrap');
+  setInterval(()=>{
+    const el=document.createElement('div');
+    el.className='hpix';
+    el.style.cssText=`left:${Math.random()*100}%;bottom:${10+Math.random()*20}%;
+      animation-duration:${2+Math.random()*2}s;
+      font-size:${18+Math.random()*22}px`;
+    el.textContent=['💕','💖','💝','💗','💓','✨'][Math.floor(Math.random()*6)];
+    hw.appendChild(el);
+    setTimeout(()=>el.remove(),4000);
+  },350);
+
+  // final canvas
+  const cv=document.getElementById('cv5');
+  const ctx=cv.getContext('2d');
+  const W=cv.width, H=cv.height;
+  const s=2;
+  drawSky(ctx,W,H,'#0d0525','#2a0a3a');
+  drawStarField(ctx,W,H,40,99);
+  drawMoon(ctx,W*.8,30,18);
+  // ground
+  ctx.fillStyle=P.grass; ctx.fillRect(0,H-28,W,10);
+  ctx.fillStyle=P.dirt; ctx.fillRect(0,H-18,W,18);
+  // rose bushes
+  for(let i=0;i<6;i++){
+    ctx.fillStyle=P.leaf; ctx.fillRect(i*14+4,H-34,8,8);
+    ctx.fillStyle=P.sakurad; ctx.fillRect(i*14+6,H-38,4,4);
+  }
+  ctx.fillStyle=P.leaf; ctx.fillRect(W-60,H-34,50,8);
+  for(let i=0;i<4;i++){ ctx.fillStyle=P.sakurad; ctx.fillRect(W-58+i*14,H-38,6,6); }
+
+  // Alex & Momo together
+  const alexData=buildAlex(true);
+  const momoData=buildMomo();
+  const cakeData=buildCake();
+  sprite(ctx,alexData,14,H/2-70,s);
+  sprite(ctx,momoData,W/2/s+8,H/2-70,s);
+  sprite(ctx,cakeData,W/2/s-6,H/2-80,s);
+
+  // hearts above
+  ['💕','💖','💝'].forEach((h,i)=>{
+    ctx.font='18px serif';
+    ctx.fillText(h,W*.35+i*28,H*.25);
+  });
+
+  // String lights
+  ctx.strokeStyle='rgba(255,200,100,.5)'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(0,H*.15); ctx.quadraticCurveTo(W/2,H*.05,W,H*.15); ctx.stroke();
+  for(let i=0;i<14;i++){
+    const lx=(i/13)*W, ly=H*.15+Math.sin(i/13*Math.PI)*(H*.08);
+    ctx.fillStyle=cols[i%cols.length];
+    ctx.beginPath(); ctx.arc(lx,ly,4,0,Math.PI*2); ctx.fill();
+  }
+
+  // typewriter romantic message
+  const msg=`"untuk momo,\nkamu adalah bintang paling terang\ndi langit malamku.\n\nSetiap suaramu adalah melodi\nyang selalu kuputar ulang\ndalam hatiku. 💖\n\nDi hari ulang tahunmu ini,\naku berharap di masa depan kamu menemukan seseorang yang tulus,\nyang siap menerima  kekurangan kamu\ndan yang selalu ada.\n\naku doakan jalan km selalu indah\ndan rezeki km selalu lancar. 🌟\n\nHappy Birthday, my love! 🎂"`;
+  const el=document.getElementById('love-text');
+  let i=0;
+  function tw(){
+    if(i<msg.length){
+      el.innerHTML=msg.substring(0,i+1).replace(/\n/g,'<br>');
+      i++;
+      setTimeout(tw,28);
+    }
+  }
+  tw();
+
+  document.getElementById('musicbar').classList.add('show');
+  setTimeout(startMusic,1200);
+}
+
+// ════════════════════════════════════════════════════════════
+//  TITLE CANVAS
+// ════════════════════════════════════════════════════════════
+function initTitle(){
+  const cv=document.getElementById('cvt');
+  const ctx=cv.getContext('2d');
+  const W=280, H=140, s=2;
+  drawSky(ctx,W,H,'#0d0525','#1a0a3a');
+  drawStarField(ctx,W,H,25,7);
+  drawMoon(ctx,W-30,22,14);
+  ctx.fillStyle=P.grass; ctx.fillRect(0,H-22,W,8);
+  ctx.fillStyle=P.dirt; ctx.fillRect(0,H-14,W,14);
+  const alexD=buildAlex(true), momoD=buildMomo(), cakeD=buildCake();
+  sprite(ctx,alexD,8,H/2-54,s);
+  sprite(ctx,cakeD,W/2/s-6,H/2-60,s);
+  sprite(ctx,momoD,W/2/s+10,H/2-54,s);
+  ctx.font='18px serif'; ctx.fillText('💕',W*.47,H*.22);
+  // animate candle flicker
+  let t=0;
+  function flicker(){
+    ctx.clearRect(W*.42,H*.05,60,30);
+    const br=Math.sin(t*.1)*.5+.5;
+    ctx.fillStyle=`rgba(255,200,0,${.5+br*.5})`;
+    ctx.fillRect(W*.44,H*.12,6,8);
+    ctx.fillStyle=`rgba(255,100,0,${.3+br*.7})`;
+    ctx.fillRect(W*.455,H*.09,4,5);
+    ctx.fillStyle=`rgba(255,255,255,${.8+br*.2})`;
+    ctx.fillRect(W*.46,H*.085,2,3);
+    t++; requestAnimationFrame(flicker);
+  }
+  flicker();
+}
+
+// ════════════════════════════════════════════════════════════
+//  MUSIC
+// ════════════════════════════════════════════════════════════
+let aCtx=null, playing=false, loopTimer=null;
+const HB=[
+  [261.63,.75],[261.63,.25],[293.66,1],[261.63,1],[349.23,1],[329.63,2],
+  [261.63,.75],[261.63,.25],[293.66,1],[261.63,1],[392.00,1],[349.23,2],
+  [261.63,.75],[261.63,.25],[523.25,1],[440.00,1],[349.23,1],[329.63,1],[293.66,2],
+  [466.16,.75],[466.16,.25],[440.00,1],[349.23,1],[392.00,1],[349.23,2],
+];
+function playHB(){
+  if(!aCtx) aCtx=new(window.AudioContext||window.webkitAudioContext)();
+  let t=aCtx.currentTime+.1;
+  const beat=.42;
+  HB.forEach(([f,d])=>{
+    const o=aCtx.createOscillator(), g=aCtx.createGain();
+    // add slight vibrato
+    const lfo=aCtx.createOscillator(), lgain=aCtx.createGain();
+    lfo.frequency.value=5; lgain.gain.value=2;
+    lfo.connect(lgain); lgain.connect(o.frequency);
+    lfo.start(t); lfo.stop(t+d*beat);
+    o.connect(g); g.connect(aCtx.destination);
+    o.type='triangle'; o.frequency.setValueAtTime(f,t);
+    g.gain.setValueAtTime(0,t);
+    g.gain.linearRampToValueAtTime(.35,t+.04);
+    g.gain.exponentialRampToValueAtTime(.01,t+d*beat-.04);
+    o.start(t); o.stop(t+d*beat);
+    t+=d*beat;
+  });
+  return t;
+}
+function startMusic(){
+  if(playing)return;
+  playing=true;
+  document.getElementById('mbtn').textContent='⏸ PAUSE';
+  function loop(){ const e=playHB(); loopTimer=setTimeout(loop,(e-(aCtx.currentTime))*1000+300); }
+  loop();
+}
+function stopMusic(){
+  playing=false;
+  clearTimeout(loopTimer);
+  document.getElementById('mbtn').textContent='▶ PLAY';
+  if(aCtx){aCtx.close();aCtx=null;}
+}
+function toggleMusic(){ playing?stopMusic():startMusic(); }
+
+// ════════════════════════════════════════════════════════════
+//  NAV
+// ════════════════════════════════════════════════════════════
+const SCENES=['scene-0','scene-1','scene-2','scene-3','scene-4','scene-5'];
+const INITS=[initTitle,initS1,initS2,initS3,initS4,initS5];
+let cur=0;
+const inited=new Set();
+
+function go(n){
+  const old=document.getElementById(SCENES[cur]);
+  old.classList.remove('active','visible');
+  setTimeout(()=>{ old.style.display='none'; showScene(n); },300);
+}
+function showScene(n){
+  cur=n;
+  const el=document.getElementById(SCENES[n]);
+  el.style.display='flex'; el.classList.add('active');
+  setTimeout(()=>{ el.classList.add('visible'); },40);
+  document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('on',i===n));
+  if(!inited.has(n)){ inited.add(n); INITS[n](); }
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// build nav dots
+window.addEventListener('load',()=>{
+  const nav=document.getElementById('nav');
+  SCENES.forEach((_,i)=>{
+    const d=document.createElement('div');
+    d.className='dot'+(i===0?' on':'');
+    d.onclick=()=>go(i);
+    d.title=['Judul','Rumah Alex','Kota','Taman','Rumah Momo','Ending'][i];
+    nav.appendChild(d);
+  });
+  // init stars bg
+  const sb=document.getElementById('stars-bg');
+  // show first scene
+  inited.add(0);
+  showScene(0);
+});
+</script>
+</body>
+</html>
